@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality Goods - Secure Access</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f6f9; color: #333; padding-bottom: 120px; }
+        
+        /* Navigation Header */
+        header { background-color: #1a1a1a; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .logout-btn { background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; display: none; }
+
+        /* Locked Gateway Screen */
+        .gateway-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; padding: 20px; }
+        .gateway-welcome { text-align: center; margin-bottom: 25px; }
+        .gateway-welcome h1 { font-size: 32px; color: #1a1a1a; margin-bottom: 10px; }
+        .gateway-welcome p { color: #666; font-size: 16px; }
+        
+        /* Auth Form Box */
+        .auth-container { max-width: 400px; width: 100%; background: white; padding: 35px 25px; border-radius: 8px; box-shadow: 0 4px 25px rgba(0,0,0,0.1); border: 1px solid #e1e8ed; }
+        .auth-container h2 { margin-bottom: 20px; text-align: center; color: #2c3e50; }
+        .auth-container input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
+        .auth-container button { width: 100%; padding: 12px; background: #3498db; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: 0.2s; }
+        .auth-container button:hover { background: #2980b9; }
+        .toggle-auth { text-align: center; margin-top: 20px; color: #3498db; cursor: pointer; font-size: 14px; text-decoration: underline; }
+
+        /* Storefront Section */
+        #store-content { display: none; }
+        .store-title { text-align: center; margin: 40px 0 20px; font-size: 28px; }
+        .products-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .product-card { background: white; border-radius: 8px; width: 260px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; text-align: center; padding-bottom: 20px; border: 1px solid #eee; }
+        .product-img { width: 100%; height: 200px; object-fit: cover; background-color: #ddd; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+        .product-name { font-size: 18px; margin: 15px 0 5px; font-weight: 600; }
+        .product-price { font-size: 20px; color: #e74c3c; font-weight: bold; margin-bottom: 15px; }
+        .buy-btn { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 15px; font-weight: bold; width: 85%; }
+        .buy-btn:hover { background: #219653; }
+
+        /* Checkout Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; max-width: 480px; width: 95%; text-align: center; position: relative; margin: 20px auto; }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; }
+        
+        /* Payment Fields */
+        .payment-method-selector { display: flex; gap: 10px; justify-content: center; margin: 15px 0; }
+        .method-btn { flex: 1; padding: 10px; border: 2px solid #ccc; border-radius: 6px; cursor: pointer; font-weight: bold; background: white; }
+        .method-btn.active { border-color: #2ecc71; background: #ebfbf2; }
+        .instruction-box { background: #fffde7; border: 1px dashed #f57f17; padding: 12px; border-radius: 6px; text-align: left; font-size: 14px; margin-bottom: 15px; }
+        .payment-form input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; }
+        .submit-order-btn { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        
+        /* Contact Footer */
+        footer { background: #1a1a1a; color: #aaa; text-align: center; padding: 20px; margin-top: 5px; font-size: 14px; position: fixed; bottom: 0; width: 100%; }
+        footer a { color: #3498db; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <header>
+        <div class="logo">🛍️ Quality Goods</div>
+        <button id="logout-button" class="logout-btn" onclick="logoutShop()">Logout</button>
+    </header>
+
+    <!-- 1. THE GATEWAY GATE (Login/Registration Screen) -->
+    <div id="gateway-area" class="gateway-screen">
+        <div class="gateway-welcome">
+            <h1>Welcome to Quality Goods</h1>
+            <p>Please register or log in to your account to view our catalog and buy items.</p>
+        </div>
+
+        <div class="auth-container">
+            <!-- Login Form -->
+            <div id="login-form">
+                <h2>Account Login</h2>
+                <form onsubmit="event.preventDefault(); processAccess('Login');">
+                    <input type="email" id="login-email" placeholder="Enter Email Address" required>
+                    <input type="password" id="login-pass" placeholder="Enter Password" required>
+                    <button type="submit">Access Store</button>
+                </form>
+                <div class="toggle-auth" onclick="switchAuthView('register')">New customer? Create an account here</div>
+            </div>
+
+            <!-- Registration Form -->
+            <div id="register-form" style="display: none;">
+                <h2>Create Account</h2>
+                <form onsubmit="event.preventDefault(); processAccess('Registration');">
+                    <input type="text" id="reg-name" placeholder="Full Name" required>
+                    <input type="email" id="reg-email" placeholder="Your Email Address" required>
+                    <input type="password" id="reg-pass" placeholder="Create Password" required>
+                    <button type="submit">Register & Enter</button>
+                </form>
+                <div class="toggle-auth" onclick="switchAuthView('login')">Already have an account? Login here</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. THE MAIN STOREFRONT (Displays after login) -->
+    <div id="store-content">
+        <h2 class="store-title">Our Available Products</h2>
+
+        <div class="products-grid">
+            <!-- Item 1 -->
+            <div class="product-card">
+                <div class="product-img">🎧</div>
+                <div class="product-name">Wireless Headphones</div>
+                <div class="product-price">800 KSh</div>
+                <button class="buy-btn" onclick="openCheckout('Wireless Headphones', 800)">Buy Now</button>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="product-card">
+                <div class="product-img">🔊</div>
+                <div class="product-name">Bluetooth Speakers</div>
+                <div class="product-price">1,200 KSh</div>
+                <button class="buy-btn" onclick="openCheckout('Bluetooth Speakers', 1200)">Buy Now</button>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="product-card">
+                <div class="product-img">💾</div>
+                <div class="product-name">High-Speed Flash Disk</div>
+                <div class="product-price">600 KSh</div>
+                <button class="buy-btn" onclick="openCheckout('High-Speed Flash Disk', 600)">Buy Now</button>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="product-card">
+                <div class="product-img">📱</div>
+                <div class="product-name">Smart Phone</div>
+                <div class="product-price">15,000 KSh</div>
+                <button class="buy-btn" onclick="openCheckout('Smart Phone', 15000)">Buy Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. CHECKOUT MODAL AND EMAIL ROUTER FORM -->
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCheckout()">&times;</span>
+            <h2 id="modal-item-title">Checkout</h2>
+            <p style="margin: 10px 0; font-size: 18px; color: #e74c3c; font-weight: bold;" id="modal-item-price"></p>
+            
+            <div class="payment-method-selector">
+                <button type="button" class="method-btn active" id="btn-mpesa" onclick="selectPayment('mpesa')">M-Pesa</button>
+                <button type="button" class="method-btn" id="btn-card" onclick="selectPayment('card')">Card</button>
+            </div>
+
+            <!-- Email Delivery Form (Formspree Endpoint) -->
+            <form id="order-email-form" action="https://formspree.io" method="POST" onsubmit="handleOrderSubmit(event)">
+                
+                <!-- Hidden fields containing customer info for the email -->
+                <input type="hidden" name="Ordered Item" id="hidden-item-name">
+                <input type="hidden" name="Price" id="hidden-item-price">
+                <input type="hidden" name="Customer Email" id="hidden-customer-email">
+                <input type="hidden" name="Payment Method" id="hidden-payment-method" value="mpesa">
+
+                <!-- M-Pesa Layout -->
+                <div id="mpesa-fields" class="payment-form">
