@@ -1,94 +1,106 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quality Goods - Secure Access</title>
+    <title>Quality Goods - Storefront</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
         body { background-color: #f4f6f9; color: #333; padding-bottom: 120px; }
-        
-        /* Navigation Header */
         header { background-color: #1a1a1a; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
         .logo { font-size: 24px; font-weight: bold; }
         .logout-btn { background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; display: none; }
-
-        /* Locked Gateway Screen */
         .gateway-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; padding: 20px; }
         .gateway-welcome { text-align: center; margin-bottom: 25px; }
         .gateway-welcome h1 { font-size: 32px; color: #1a1a1a; margin-bottom: 10px; }
         .gateway-welcome p { color: #666; font-size: 16px; }
-        
-        /* Auth Form Box */
         .auth-container { max-width: 400px; width: 100%; background: white; padding: 35px 25px; border-radius: 8px; box-shadow: 0 4px 25px rgba(0,0,0,0.1); border: 1px solid #e1e8ed; }
         .auth-container h2 { margin-bottom: 20px; text-align: center; color: #2c3e50; }
         .auth-container input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
         .auth-container button { width: 100%; padding: 12px; background: #3498db; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: 0.2s; }
         .auth-container button:hover { background: #2980b9; }
         .toggle-auth { text-align: center; margin-top: 20px; color: #3498db; cursor: pointer; font-size: 14px; text-decoration: underline; }
-
-        /* Storefront Section */
-        #store-content { display: none; }
-        .store-title { text-align: center; margin: 40px 0 20px; font-size: 28px; }
-        .products-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        .product-card { background: white; border-radius: 8px; width: 260px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; text-align: center; padding-bottom: 20px; border: 1px solid #eee; }
-        .product-img { width: 100%; height: 200px; object-fit: cover; background-color: #ddd; display: flex; align-items: center; justify-content: center; font-size: 40px; }
-        .product-name { font-size: 18px; margin: 15px 0 5px; font-weight: 600; }
-        .product-price { font-size: 20px; color: #e74c3c; font-weight: bold; margin-bottom: 15px; }
-        .buy-btn { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 15px; font-weight: bold; width: 85%; }
+        #store-content { display: none; padding: 25px 20px 120px; }
+        .store-layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; max-width: 1200px; margin: 0 auto; }
+        .cart-panel { background: white; border-radius: 12px; border: 1px solid #e1e8ed; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .cart-panel h2 { margin-bottom: 10px; font-size: 22px; }
+        .cart-status { color: #555; margin-bottom: 16px; font-size: 14px; }
+        .cart-items { min-height: 120px; display: grid; gap: 10px; }
+        .cart-empty { color: #777; }
+        .cart-item { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid #f0f1f3; border-radius: 10px; }
+        .item-details { display: grid; gap: 4px; }
+        .item-name { font-weight: 600; }
+        .item-meta { color: #666; font-size: 14px; }
+        .quantity-controls { display: flex; gap: 8px; align-items: center; }
+        .quantity-controls button { width: 32px; height: 32px; border: 1px solid #ccc; background: white; border-radius: 6px; cursor: pointer; font-size: 18px; line-height: 1; }
+        .remove-btn { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 14px; }
+        .cart-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .cart-total { font-size: 18px; font-weight: 700; }
+        .store-title { margin-top: 0; margin-bottom: 20px; font-size: 28px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+        .product-card { background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; padding-bottom: 20px; border: 1px solid #eee; display: grid; gap: 12px; }
+        .product-img { height: 180px; display: flex; align-items: center; justify-content: center; background: #f1f3f8; font-size: 48px; color: #444; }
+        .product-body { padding: 0 18px; display: grid; gap: 8px; }
+        .product-name { font-size: 18px; margin: 0; font-weight: 700; }
+        .product-desc { color: #666; font-size: 14px; line-height: 1.4; }
+        .product-price { font-size: 20px; color: #e74c3c; font-weight: bold; }
+        .buy-btn { background: #27ae60; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; }
         .buy-btn:hover { background: #219653; }
-
-        /* Checkout Modal */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; }
-        .modal-content { background: white; padding: 25px; border-radius: 8px; max-width: 480px; width: 95%; text-align: center; position: relative; margin: 20px auto; }
-        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; }
-        
-        /* Payment Fields */
-        .payment-method-selector { display: flex; gap: 10px; justify-content: center; margin: 15px 0; }
-        .method-btn { flex: 1; padding: 10px; border: 2px solid #ccc; border-radius: 6px; cursor: pointer; font-weight: bold; background: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; overflow-y: auto; padding: 18px; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 520px; width: 100%; text-align: left; position: relative; box-shadow: 0 10px 34px rgba(0,0,0,0.25); }
+        .close-modal { position: absolute; top: 16px; right: 16px; font-size: 26px; line-height: 1; border: none; background: transparent; color: #333; cursor: pointer; }
+        .checkout-summary { margin: 16px 0; border: 1px solid #e6e9ed; border-radius: 10px; padding: 14px; background: #fbfcff; }
+        .checkout-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+        .checkout-item:last-child { margin-bottom: 0; }
+        .payment-method-selector { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0 10px; }
+        .method-btn { padding: 12px; border: 2px solid #ccc; border-radius: 8px; cursor: pointer; font-weight: 700; background: white; }
         .method-btn.active { border-color: #2ecc71; background: #ebfbf2; }
-        .instruction-box { background: #fffde7; border: 1px dashed #f57f17; padding: 12px; border-radius: 6px; text-align: left; font-size: 14px; margin-bottom: 15px; }
-        .payment-form input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; }
-        .submit-order-btn { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        
-        /* Contact Footer */
+        .modal form input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+        .submit-order-btn { width: 100%; padding: 14px; background: #27ae60; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+        .submit-order-btn:hover { background: #1f8f4c; }
+        .field-label { font-size: 14px; margin-top: 12px; display: block; font-weight: 600; }
+        .order-status { margin-top: 12px; font-size: 15px; color: #2ecc71; }
+        .error-message { color: #e74c3c; margin: 8px 0 0; font-size: 14px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+        body.modal-open { overflow: hidden; }
         footer { background: #1a1a1a; color: #aaa; text-align: center; padding: 20px; margin-top: 5px; font-size: 14px; position: fixed; bottom: 0; width: 100%; }
         footer a { color: #3498db; text-decoration: none; }
+        @media (max-width: 900px) { .store-layout { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-
-    <!-- Top Navigation Header -->
     <header>
         <div class="logo">🛍️ Quality Goods</div>
-        <button id="logout-button" class="logout-btn" onclick="logoutShop()">Logout</button>
+        <div>
+            <span id="user-greeting" style="margin-right: 14px; color:#ddd; display:none;"></span>
+            <button id="logout-button" class="logout-btn" onclick="logoutShop()">Logout</button>
+        </div>
     </header>
-
-    <!-- 1. THE GATEWAY GATE (Login/Registration Screen) -->
     <div id="gateway-area" class="gateway-screen">
         <div class="gateway-welcome">
             <h1>Welcome to Quality Goods</h1>
             <p>Please register or log in to your account to view our catalog and buy items.</p>
         </div>
-
         <div class="auth-container">
-            <!-- Login Form -->
             <div id="login-form">
                 <h2>Account Login</h2>
                 <form onsubmit="event.preventDefault(); processAccess('Login');">
+                    <label class="sr-only" for="login-email">Email address</label>
                     <input type="email" id="login-email" placeholder="Enter Email Address" required>
+                    <label class="sr-only" for="login-pass">Password</label>
                     <input type="password" id="login-pass" placeholder="Enter Password" required>
                     <button type="submit">Access Store</button>
                 </form>
                 <div class="toggle-auth" onclick="switchAuthView('register')">New customer? Create an account here</div>
             </div>
-
-            <!-- Registration Form -->
             <div id="register-form" style="display: none;">
                 <h2>Create Account</h2>
                 <form onsubmit="event.preventDefault(); processAccess('Registration');">
+                    <label class="sr-only" for="reg-name">Full name</label>
                     <input type="text" id="reg-name" placeholder="Full Name" required>
+                    <label class="sr-only" for="reg-email">Email address</label>
                     <input type="email" id="reg-email" placeholder="Your Email Address" required>
+                    <label class="sr-only" for="reg-pass">Password</label>
                     <input type="password" id="reg-pass" placeholder="Create Password" required>
                     <button type="submit">Register & Enter</button>
                 </form>
@@ -96,122 +108,142 @@
             </div>
         </div>
     </div>
-
-    <!-- 2. THE MAIN STOREFRONT (Displays after login) -->
     <div id="store-content">
-        <h2 class="store-title">Our Available Products</h2>
-
-        <div class="products-grid">
-            <!-- Item 1 -->
-            <div class="product-card">
-                <div class="product-img">🎧</div>
-                <div class="product-name">Wireless Headphones</div>
-                <div class="product-price">800 KSh</div>
-                <button class="buy-btn" onclick="openCheckout('Wireless Headphones', 800)">Buy Now</button>
-            </div>
-
-            <!-- Item 2 -->
-            <div class="product-card">
-                <div class="product-img">🔊</div>
-                <div class="product-name">Bluetooth Speakers</div>
-                <div class="product-price">1,200 KSh</div>
-                <button class="buy-btn" onclick="openCheckout('Bluetooth Speakers', 1200)">Buy Now</button>
-            </div>
-
-            <!-- Item 3 -->
-            <div class="product-card">
-                <div class="product-img">💾</div>
-                <div class="product-name">High-Speed Flash Disk</div>
-                <div class="product-price">600 KSh</div>
-                <button class="buy-btn" onclick="openCheckout('High-Speed Flash Disk', 600)">Buy Now</button>
-            </div>
-
-            <!-- Item 4 -->
-            <div class="product-card">
-                <div class="product-img">📱</div>
-                <div class="product-name">Smart Phone</div>
-                <div class="product-price">15,000 KSh</div>
-                <button class="buy-btn" onclick="openCheckout('Smart Phone', 15000)">Buy Now</button>
-            </div>
+        <div class="store-layout">
+            <aside class="cart-panel" aria-label="Shopping cart summary">
+                <div class="cart-header">
+                    <h2>Your Cart</h2>
+                    <p id="cart-status" class="cart-status">Start adding products to your cart.</p>
+                </div>
+                <div id="cart-items" class="cart-items" aria-live="polite"></div>
+                <div class="cart-footer">
+                    <div class="cart-total">Total: <strong id="cart-total">0 KSh</strong></div>
+                    <button id="checkout-button" class="buy-btn" type="button" onclick="openCheckout()" disabled>Checkout</button>
+                </div>
+            </aside>
+            <section aria-label="Product catalog">
+                <h2 class="store-title">Our Available Products</h2>
+                <div class="products-grid" id="products-grid"></div>
+            </section>
         </div>
     </div>
-
-    <!-- 3. CHECKOUT MODAL AND EMAIL ROUTER FORM -->
-    <div id="checkout-modal" class="modal">
+    <div id="checkout-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-title" aria-describedby="checkout-description" tabindex="-1">
         <div class="modal-content">
-            <span class="close-modal" onclick="closeCheckout()">&times;</span>
+            <button class="close-modal" aria-label="Close checkout" onclick="closeCheckout()">&times;</button>
             <h2 id="modal-item-title">Checkout</h2>
-            <p style="margin: 10px 0; font-size: 18px; color: #e74c3c; font-weight: bold;" id="modal-item-price"></p>
-            
-            <div class="payment-method-selector">
-                <button type="button" class="method-btn active" id="btn-mpesa" onclick="selectPayment('mpesa')">M-Pesa</button>
-                <button type="button" class="method-btn" id="btn-card" onclick="selectPayment('card')">Card</button>
+            <p id="checkout-description" class="sr-only">Review your order and payment details before submitting.</p>
+            <div id="checkout-summary" class="checkout-summary"></div>
+            <div class="payment-method-selector" role="tablist" aria-label="Payment methods">
+                <button type="button" class="method-btn active" id="btn-mpesa" role="tab" aria-selected="true" onclick="selectPayment('mpesa')">M-Pesa</button>
+                <button type="button" class="method-btn" id="btn-card" role="tab" aria-selected="false" onclick="selectPayment('card')">Card</button>
             </div>
-
-            <form id="order-email-form" action="https://formspree.io" method="POST" onsubmit="handleOrderSubmit(event)">
-                <input type="hidden" name="Ordered Item" id="hidden-item-name">
-                <input type="hidden" name="Price" id="hidden-item-price">
-                <input type="hidden" name="Customer Email" id="hidden-customer-email">
-                <input type="hidden" name="Payment Method" id="hidden-payment-method" value="mpesa">
-
+            <form id="order-email-form" onsubmit="handleOrderSubmit(event)">
+                <input type="hidden" name="paymentMethod" id="hidden-payment-method" value="mpesa">
                 <div id="mpesa-fields" class="payment-form">
-                    <div class="instruction-box">
-                        Enter your M-Pesa phone number and transaction code, then submit to complete the purchase.
-                    </div>
-                    <input type="text" id="mpesa-phone" placeholder="M-Pesa Number (07XXXXXXXX)" pattern="0[0-9]{9}" required>
-                    <input type="text" id="mpesa-code" placeholder="M-Pesa Transaction Code" required>
+                    <label class="field-label" for="mpesa-phone">M-Pesa Number</label>
+                    <input type="text" id="mpesa-phone" placeholder="07XXXXXXXX" pattern="0[0-9]{9}" required>
+                    <label class="field-label" for="mpesa-code">M-Pesa Transaction Code</label>
+                    <input type="text" id="mpesa-code" placeholder="Transaction Code" required>
                 </div>
-
                 <div id="card-fields" class="payment-form" style="display: none;">
-                    <div class="instruction-box">
-                        For demo purposes, enter a valid card number, expiration, and CVV.
-                    </div>
-                    <input type="text" id="card-number" placeholder="Card Number" pattern="[0-9 ]{13,19}" required>
-                    <input type="text" id="card-expiry" placeholder="Expiry MM/YY" pattern="(0[1-9]|1[0-2])\/([0-9]{2})" required>
-                    <input type="text" id="card-cvv" placeholder="CVV" pattern="[0-9]{3,4}" required>
+                    <label class="field-label" for="card-number">Card Number</label>
+                    <input type="text" id="card-number" placeholder="0000 0000 0000 0000" pattern="[0-9 ]{13,19}">
+                    <label class="field-label" for="card-expiry">Expiry Date</label>
+                    <input type="text" id="card-expiry" placeholder="MM/YY" pattern="(0[1-9]|1[0-2])\/([0-9]{2})">
+                    <label class="field-label" for="card-cvv">CVV</label>
+                    <input type="text" id="card-cvv" placeholder="000" pattern="[0-9]{3,4}">
                 </div>
-
-                <input type="email" id="order-email" placeholder="Your Email for receipt" readonly required>
-                <button type="submit" class="submit-order-btn">Complete Order</button>
-                <p id="order-status" style="margin-top: 14px; font-size: 15px; color: #2ecc71;"></p>
+                <div class="field-label">Email for order confirmation</div>
+                <input type="email" id="order-email" readonly required>
+                <p id="order-status" class="order-status"></p>
+                <p id="form-error" class="error-message" aria-live="assertive"></p>
+                <button type="submit" class="submit-order-btn">Place Order</button>
             </form>
         </div>
     </div>
-
 <footer>
     <div>Contact us: <a href="mailto:support@qualitygoods.example">support@qualitygoods.example</a></div>
     <div>Quality Goods © 2026</div>
 </footer>
-
 <script>
-    const authState = { paymentMethod: 'mpesa' };
-
-    function switchAuthView(view) {
-        document.getElementById('login-form').style.display = view === 'login' ? 'block' : 'none';
-        document.getElementById('register-form').style.display = view === 'register' ? 'block' : 'none';
+    const productEndpoint = '/api/products';
+    const orderEndpoint = '/api/order';
+    const cartKey = 'qualityGoodsCart';
+    const authKey = 'qualityGoodsLoggedIn';
+    const productsFallback = [
+        { id: 'headphones', name: 'Wireless Headphones', price: 800, emoji: '🎧', description: 'Noise-isolating audio with comfortable wireless fit.', sku: 'QG-100' },
+        { id: 'speakers', name: 'Bluetooth Speaker', price: 1200, emoji: '🔊', description: 'Portable stereo sound with long battery life.', sku: 'QG-200' },
+        { id: 'flash-disk', name: 'High-Speed Flash Disk', price: 600, emoji: '💾', description: 'Fast USB storage for documents and media on the go.', sku: 'QG-300' },
+        { id: 'smartphone', name: 'Smart Phone', price: 15000, emoji: '📱', description: 'Powerful smartphone with great camera and battery life.', sku: 'QG-400' }
+    ];
+    let products = [];
+    let cart = [];
+    let previousActiveElement = null;
+    const authState = { paymentMethod: 'mpesa', modalOpen: false };
+    const focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    window.addEventListener('DOMContentLoaded', () => {
+        init();
+    });
+    function init() {
+        fetchProducts();
+        loadCart();
+        updateCartView();
+        if (getLoggedInUser()) {
+            showStore();
+        }
+        document.getElementById('checkout-modal').addEventListener('keydown', trapModalFocus);
+        document.addEventListener('keydown', event => {
+            if (authState.modalOpen && event.key === 'Escape') {
+                closeCheckout();
+            }
+        });
     }
-
+    function fetchProducts() {
+        fetch(productEndpoint)
+            .then(response => {
+                if (!response.ok) throw new Error('Product API unavailable');
+                return response.json();
+            })
+            .then(data => {
+                products = Array.isArray(data) ? data : productsFallback;
+                renderProducts();
+            })
+            .catch(() => {
+                products = productsFallback;
+                renderProducts();
+            });
+    }
+    function renderProducts() {
+        const grid = document.getElementById('products-grid');
+        grid.innerHTML = products.map(product => `
+            <article class="product-card" aria-label="${product.name}">
+                <div class="product-img" aria-hidden="true">${product.emoji}</div>
+                <div class="product-body">
+                    <h3 class="product-name">${product.name}</h3>
+                    <p class="product-desc">${product.description}</p>
+                    <div class="product-price">${product.price.toLocaleString()} KSh</div>
+                    <button class="buy-btn" type="button" onclick="addToCart('${product.id}')">Add to Cart</button>
+                </div>
+            </article>
+        `).join('');
+    }
     function getStoredUsers() {
         return JSON.parse(localStorage.getItem('qualityGoodsUsers') || '{}');
     }
-
     function saveStoredUsers(users) {
         localStorage.setItem('qualityGoodsUsers', JSON.stringify(users));
     }
-
     function getLoggedInUser() {
-        const email = sessionStorage.getItem('qualityGoodsLoggedIn');
+        const email = sessionStorage.getItem(authKey);
         const users = getStoredUsers();
         return email && users[email] ? users[email] : null;
     }
-
     function processAccess(type) {
         if (type === 'Registration') {
             const name = document.getElementById('reg-name').value.trim();
             const email = document.getElementById('reg-email').value.trim().toLowerCase();
             const password = document.getElementById('reg-pass').value;
             const users = getStoredUsers();
-
             if (!name || !email || !password) {
                 alert('Please complete all registration fields.');
                 return;
@@ -221,10 +253,9 @@
                 switchAuthView('login');
                 return;
             }
-
             users[email] = { name, email, password };
             saveStoredUsers(users);
-            sessionStorage.setItem('qualityGoodsLoggedIn', email);
+            sessionStorage.setItem(authKey, email);
             showStore();
             alert('Registration successful. Welcome to Quality Goods!');
         } else {
@@ -232,118 +263,194 @@
             const password = document.getElementById('login-pass').value;
             const users = getStoredUsers();
             const user = users[email];
-
             if (!user || user.password !== password) {
                 alert('Login failed. Please check email and password.');
                 return;
             }
-
-            sessionStorage.setItem('qualityGoodsLoggedIn', email);
+            sessionStorage.setItem(authKey, email);
             showStore();
         }
     }
-
+    function switchAuthView(view) {
+        document.getElementById('login-form').style.display = view === 'login' ? 'block' : 'none';
+        document.getElementById('register-form').style.display = view === 'register' ? 'block' : 'none';
+    }
     function showStore() {
         const user = getLoggedInUser();
-        if (!user) {
-            return;
-        }
-
+        if (!user) return;
         document.getElementById('gateway-area').style.display = 'none';
         document.getElementById('store-content').style.display = 'block';
         document.getElementById('logout-button').style.display = 'inline-block';
+        document.getElementById('user-greeting').textContent = `Hello, ${user.name}`;
+        document.getElementById('user-greeting').style.display = 'inline-block';
         document.getElementById('order-email').value = user.email;
+        renderProducts();
+        updateCartView();
     }
-
     function logoutShop() {
-        sessionStorage.removeItem('qualityGoodsLoggedIn');
+        sessionStorage.removeItem(authKey);
         document.getElementById('gateway-area').style.display = 'flex';
         document.getElementById('store-content').style.display = 'none';
         document.getElementById('logout-button').style.display = 'none';
-        document.getElementById('login-form').style.display = 'block';
-        document.getElementById('register-form').style.display = 'none';
+        document.getElementById('user-greeting').style.display = 'none';
+        switchAuthView('login');
     }
-
-    function openCheckout(item, price) {
-        const user = getLoggedInUser();
-        if (!user) {
-            alert('Please log in or register before placing an order.');
-            return;
+    function addToCart(productId) {
+        const product = products.find(item => item.id === productId);
+        if (!product) return;
+        const existing = cart.find(item => item.id === productId);
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ ...product, quantity: 1 });
         }
-
-        document.getElementById('modal-item-title').textContent = `Checkout: ${item}`;
-        document.getElementById('modal-item-price').textContent = `${price.toLocaleString()} KSh`;
-        document.getElementById('hidden-item-name').value = item;
-        document.getElementById('hidden-item-price').value = `${price} KSh`;
-        document.getElementById('hidden-customer-email').value = user.email;
+        saveCart();
+        updateCartView();
+    }
+    function saveCart() {
+        localStorage.setItem(cartKey, JSON.stringify(cart));
+    }
+    function loadCart() {
+        cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+    }
+    function updateCartView() {
+        const cartItems = document.getElementById('cart-items');
+        const totalEl = document.getElementById('cart-total');
+        const checkoutButton = document.getElementById('checkout-button');
+        const status = document.getElementById('cart-status');
+        if (cart.length === 0) {
+            cartItems.innerHTML = '<div class="cart-empty">Your cart is empty. Add a product from the catalog.</div>';
+            checkoutButton.disabled = true;
+            status.textContent = 'Your cart is empty.';
+        } else {
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item" id="cart-item-${item.id}">
+                    <div class="item-details">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-meta">${item.quantity} × ${item.price.toLocaleString()} KSh</div>
+                        <div class="quantity-controls" aria-label="Quantity controls for ${item.name}">
+                            <button type="button" aria-label="Decrease quantity" onclick="changeQuantity('${item.id}', -1)">−</button>
+                            <span>${item.quantity}</span>
+                            <button type="button" aria-label="Increase quantity" onclick="changeQuantity('${item.id}', 1)">+</button>
+                            <button type="button" class="remove-btn" onclick="removeCartItem('${item.id}')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            checkoutButton.disabled = false;
+            status.textContent = `${cart.length} item${cart.length === 1 ? '' : 's'} in your cart.`;
+        }
+        totalEl.textContent = `${cartTotal().toLocaleString()} KSh`;
+    }
+    function changeQuantity(productId, delta) {
+        const item = cart.find(entry => entry.id === productId);
+        if (!item) return;
+        item.quantity += delta;
+        if (item.quantity < 1) {
+            cart = cart.filter(entry => entry.id !== productId);
+        }
+        saveCart();
+        updateCartView();
+    }
+    function removeCartItem(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        saveCart();
+        updateCartView();
+    }
+    function cartTotal() {
+        return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    }
+    function openCheckout() {
+        const user = getLoggedInUser();
+        if (!user) { alert('You need to be logged in to checkout.'); return; }
+        if (cart.length === 0) { alert('Add items to your cart before checking out.'); return; }
+        document.getElementById('checkout-summary').innerHTML = cart.map(item => `
+            <div class="checkout-item">
+                <span>${item.name} × ${item.quantity}</span>
+                <strong>${(item.price * item.quantity).toLocaleString()} KSh</strong>
+            </div>
+        `).join('');
         document.getElementById('hidden-payment-method').value = authState.paymentMethod;
         document.getElementById('order-email').value = user.email;
         document.getElementById('order-status').textContent = '';
-
+        document.getElementById('form-error').textContent = '';
         document.getElementById('checkout-modal').style.display = 'flex';
+        document.body.classList.add('modal-open');
+        previousActiveElement = document.activeElement;
+        document.getElementById('checkout-modal').focus();
+        authState.modalOpen = true;
     }
-
     function closeCheckout() {
         document.getElementById('checkout-modal').style.display = 'none';
+        document.body.classList.remove('modal-open');
+        authState.modalOpen = false;
+        previousActiveElement?.focus();
     }
-
     function selectPayment(method) {
         authState.paymentMethod = method;
         document.getElementById('hidden-payment-method').value = method;
         document.getElementById('btn-mpesa').classList.toggle('active', method === 'mpesa');
         document.getElementById('btn-card').classList.toggle('active', method === 'card');
+        document.getElementById('btn-mpesa').setAttribute('aria-selected', method === 'mpesa');
+        document.getElementById('btn-card').setAttribute('aria-selected', method === 'card');
         document.getElementById('mpesa-fields').style.display = method === 'mpesa' ? 'block' : 'none';
         document.getElementById('card-fields').style.display = method === 'card' ? 'block' : 'none';
     }
-
+    function trapModalFocus(event) {
+        if (!authState.modalOpen || event.key !== 'Tab') return;
+        const modal = document.getElementById('checkout-modal');
+        const focusable = Array.from(modal.querySelectorAll(focusableSelectors)).filter(el => !el.hasAttribute('disabled'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
     function handleOrderSubmit(event) {
         event.preventDefault();
-
         const user = getLoggedInUser();
-        if (!user) {
-            alert('Session expired. Please log in again.');
-            logoutShop();
-            return;
-        }
-
-        if (authState.paymentMethod === 'mpesa') {
+        if (!user) { alert('Session expired. Please log in again.'); logoutShop(); return; }
+        const paymentMethod = authState.paymentMethod;
+        const formError = document.getElementById('form-error');
+        formError.textContent = '';
+        if (paymentMethod === 'mpesa') {
             const phone = document.getElementById('mpesa-phone').value.trim();
             const code = document.getElementById('mpesa-code').value.trim();
-            if (!phone || !code) {
-                alert('Enter your M-Pesa number and transaction code.');
-                return;
-            }
-            if (!/^0[0-9]{9}$/.test(phone)) {
-                alert('Enter a valid M-Pesa number in the format 07XXXXXXXX.');
-                return;
-            }
+            if (!phone || !code) { formError.textContent = 'Enter both phone number and M-Pesa transaction code.'; return; }
+            if (!/^0[0-9]{9}$/.test(phone)) { formError.textContent = 'Enter a valid M-Pesa number in the format 07XXXXXXXX.'; return; }
         } else {
             const cardNumber = document.getElementById('card-number').value.trim();
             const expiry = document.getElementById('card-expiry').value.trim();
             const cvv = document.getElementById('card-cvv').value.trim();
-            if (!cardNumber || !expiry || !cvv) {
-                alert('Complete all card payment fields.');
-                return;
-            }
-            if (!/^[0-9 ]{13,19}$/.test(cardNumber) || !/^(0[1-9]|1[0-2])\/([0-9]{2})$/.test(expiry) || !/^[0-9]{3,4}$/.test(cvv)) {
-                alert('Enter valid card payment details.');
-                return;
-            }
+            if (!cardNumber || !expiry || !cvv) { formError.textContent = 'Complete all card payment fields.'; return; }
+            if (!/^[0-9 ]{13,19}$/.test(cardNumber) || !/^(0[1-9]|1[0-2])\/([0-9]{2})$/.test(expiry) || !/^[0-9]{3,4}$/.test(cvv)) { formError.textContent = 'Enter valid card payment details.'; return; }
         }
-
-        document.getElementById('order-status').textContent = 'Order received! A confirmation email has been prepared.';
-        setTimeout(() => {
-            closeCheckout();
-            alert('Thank you! Your order has been placed.');
-        }, 700);
+        const orderPayload = {
+            buyer: { name: user.name, email: user.email },
+            paymentMethod,
+            items: cart.map(item => ({ id: item.id, name: item.name, quantity: item.quantity, price: item.price })),
+            total: cartTotal()
+        };
+        fetch(orderEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderPayload)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('order-status').textContent = 'Order placed successfully. Thank you!';
+                    clearCart();
+                    setTimeout(() => { closeCheckout(); }, 1000);
+                } else {
+                    formError.textContent = data.message || 'Unable to place order right now. Please try again later.';
+                }
+            })
+            .catch(() => {
+                formError.textContent = 'Unable to reach the backend. Please make sure the server is running.';
+            });
     }
-
-    window.addEventListener('load', () => {
-        const user = getLoggedInUser();
-        if (user) {
-            showStore();
-        }
-    });
+    function clearCart() { cart = []; saveCart(); updateCartView(); }
 </script>
 </body>
 </html>
